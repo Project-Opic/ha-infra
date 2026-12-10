@@ -51,3 +51,4 @@ Patroni/PG18 + Redis Sentinel + Kafka KRaft + MinIO + Traefik + 应用面五件 
 | 日期 | 主题 | 记录 |
 |---|---|---|
 | 2026-12-10 | 仓库独立 + 文档站上线 + SDD 流程建立 | `docs/sessions/2026-12-10-sdd-bootstrap.md` |
+| 2026-12-10 | 文档站排障（baseURL 双路径/内容目录/首页数据）+ 浏览器回归 14/14 全绿 | `docs/sessions/2026-12-10-site-fix.md` |
