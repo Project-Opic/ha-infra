@@ -1,0 +1,41 @@
+sections: [hero, cards, cta]
+
+hero:
+  align: center
+  eyebrow: OPIC 高可用基础设施 · 文档驱动开发
+  title_lines:
+    - words: [{ text: 高可用基础设施， }]
+    - words: [{ text: 清晰定义，持续演进。 }]
+  lead: 用 Ansible 定义 DRBD/NFS、Harbor、PostgreSQL、Redis、Kafka、MinIO 与入口层；先写文档，再写代码。
+  actions:
+    - { label: 阅读文档, url: docs/, icon: fa-solid fa-book, style: primary }
+    - { label: 查看架构决策, url: design/, icon: fa-solid fa-code-branch, style: ghost }
+
+cards:
+  eyebrow: 工程资产
+  title: 文档与代码同等地位
+  columns: 4
+  items:
+    - title: 文档
+      desc: 架构总览、快速开始、参考手册、运维与排障。
+      icon: fa-solid fa-book-open
+      url: docs/
+    - title: 设计
+      desc: 架构决策记录（ADR）：取舍、边界与否决方案。
+      icon: fa-solid fa-code-branch
+      url: design/
+    - title: 贡献
+      desc: 文档驱动开发（SDD）工作流与工作记忆规范。
+      icon: fa-solid fa-people-group
+      url: contribute/
+    - title: 博客
+      desc: 迁移公告、工程方法论与动态。
+      icon: fa-solid fa-pen-nib
+      url: blog/
+
+cta:
+  title: 从 P0 预检开始，按门禁逐步搭建高可用底座。
+  text: 14 个 Playbook 分步执行，稳态门禁总验收；Agent 开工先读 AGENTS.md 与 docs/specs。
+  label: 立即开始
+  url: docs/quickstart/
+  style: primary

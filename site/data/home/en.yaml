@@ -1,0 +1,41 @@
+sections: [hero, cards, cta]
+
+hero:
+  align: center
+  eyebrow: OPIC HA Infrastructure · Doc-Driven Development
+  title_lines:
+    - words: [{ text: Highly available infrastructure, }]
+    - words: [{ text: clearly defined, continuously evolved. }]
+  lead: Ansible-defined DRBD/NFS, Harbor, PostgreSQL, Redis, Kafka, MinIO and ingress — documentation first, code second.
+  actions:
+    - { label: Read the docs, url: docs/, icon: fa-solid fa-book, style: primary }
+    - { label: View ADRs, url: design/, icon: fa-solid fa-code-branch, style: ghost }
+
+cards:
+  eyebrow: Engineering assets
+  title: Documentation as a first-class deliverable
+  columns: 4
+  items:
+    - title: Docs
+      desc: Architecture, quickstart, reference manual, operations and troubleshooting.
+      icon: fa-solid fa-book-open
+      url: docs/
+    - title: Design
+      desc: Architecture Decision Records (ADR): trade-offs and rejected alternatives.
+      icon: fa-solid fa-code-branch
+      url: design/
+    - title: Contribute
+      desc: SDD workflow and two-tier working-memory conventions.
+      icon: fa-solid fa-people-group
+      url: contribute/
+    - title: Blog
+      desc: Migration announcements and engineering notes.
+      icon: fa-solid fa-pen-nib
+      url: blog/
+
+cta:
+  title: Start with P0 pre-checks and build HA step by step.
+  text: 14 playbooks with stage gates. Agents read AGENTS.md and docs/specs first.
+  label: Get started
+  url: docs/quickstart/
+  style: primary

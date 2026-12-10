@@ -275,23 +275,21 @@ def main():
         try:
             page.goto(BASE + '/docs/', wait_until='domcontentloaded')
             page.wait_for_timeout(1500)
-            before = page.evaluate('document.documentElement.outerHTML.slice(0,600)')
+            before = page.evaluate('document.documentElement.outerHTML.slice(0,900)')
             shot(page, c, '切换前（Paper 浅色）')
-            btn = page.locator('button[aria-label*="风格"], button[title*="风格"], button[aria-label*="Style"], button[title*="Style"]').first
-            if btn.count():
-                btn.click()
-                page.wait_for_timeout(500)
-                slate = page.locator('text=Slate').first
-                if slate.count():
-                    slate.click()
-                    page.wait_for_timeout(800)
-                    shot(page, c, '切换风格为 Slate')
-            dark = page.locator('button[aria-label*="暗"], button[title*="暗"], button[aria-label*="Dark"], button[title*="Dark"], button[aria-label*="Toggle theme"]').first
+            # 风格单选 input（可能视觉隐藏，通过 label 或 JS 触发）
+            page.evaluate('''() => {
+              const inp = document.querySelector('input[data-td-preset-value="slate"]');
+              if (inp) { inp.click(); inp.dispatchEvent(new Event('change', {bubbles: true})); }
+            }''')
+            page.wait_for_timeout(800)
+            shot(page, c, '切换风格为 Slate')
+            dark = page.locator('[data-td-theme-toggle]').first
             if dark.count():
                 dark.click()
                 page.wait_for_timeout(800)
                 shot(page, c, '切换明暗模式')
-            after = page.evaluate('document.documentElement.outerHTML.slice(0,600)')
+            after = page.evaluate('document.documentElement.outerHTML.slice(0,900)')
             if before == after:
                 c.fail('外观切换未引起 DOM 变化')
         except Exception as e:
@@ -341,8 +339,11 @@ def main():
         try:
             page.goto(BASE + '/docs/reference/', wait_until='domcontentloaded')
             page.wait_for_timeout(1000)
-            logo = page.locator('a[href$="/ha-infra/"], a[href="/"]').first
-            logo.click()
+            page.evaluate('''() => {
+              const a = document.querySelector('header a[href$="/ha-infra/"]') ||
+                        document.querySelector('a[href$="/ha-infra/"]');
+              if (a) a.click();
+            }''')
             page.wait_for_timeout(1500)
             shot(page, c, '从参考手册点击 Logo 回到根入口', '最终 URL: %s' % page.url)
             if '/ha-infra/ha-infra/' in page.url or not page.url.rstrip('/').endswith('/ha-infra'):
