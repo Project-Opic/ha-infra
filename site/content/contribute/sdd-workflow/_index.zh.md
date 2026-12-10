@@ -5,7 +5,7 @@ weight: 1
 description: SPEC → DESIGN → 任务拆解 → 实现 → 验收的完整流程与准出门禁。
 ---
 
-> 宏观路线和方向有没有走错，这是不能偷懒的地方。——[SDD 方法论](/zh/blog/sdd/)
+> 宏观路线和方向有没有走错，这是不能偷懒的地方。——[SDD 方法论](/blog/sdd/)
 
 ## 流程总览
 
@@ -28,7 +28,7 @@ flowchart LR
 ## 第二步：DESIGN（设计）
 
 - 用 `docs/specs/templates/design-template.md`：目标、约束、方案对比、边界、回退预案；
-- 涉及架构取舍的必须写 ADR（`site/content/zh/design/`，复制 adr-template.md）；
+- 涉及架构取舍的必须写 ADR（`site/content/design/`，复制 adr-template.md）；
 - 设计评审通过（人签字）才允许动工。
 
 ## 第三步：任务拆解
@@ -44,7 +44,7 @@ flowchart LR
 
 ## 第五步：验收（人工，不可外包）
 
-- 照文档站手册把受影响流程走一遍（[快速开始](/zh/docs/quickstart/) 是最低验收集）；
+- 照文档站手册把受影响流程走一遍（[快速开始](/docs/quickstart/) 是最低验收集）；
 - 验收 = 拿自己的信誉背书。没过验收的代码不许合并。
 
 ## 复杂度惩罚

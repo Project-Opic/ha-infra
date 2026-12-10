@@ -56,4 +56,4 @@ description: Playbook 矩阵、21 个角色的实现状态、group_vars 变量�
 ## 相关阅读
 
 - [架构总览](../overview/) —— 这些组件如何拼成一个集群
-- [贡献指南](/zh/contribute/sdd-workflow/) —— 如何按 SDD 流程把 ⚠ 骨架角色补成 ✅ 完整
+- [贡献指南](/contribute/sdd-workflow/) —— 如何按 SDD 流程把 ⚠ 骨架角色补成 ✅ 完整

@@ -29,7 +29,7 @@ Agent 是「失忆的天才」。项目运转所需的部落知识（Tribal Know
 | 记录 | 位置 |
 |---|---|
 | 需求与验收标准 | SPEC（`docs/specs/`） |
-| 方案取舍与边界 | DESIGN + ADR（`site/content/zh/design/`） |
+| 方案取舍与边界 | DESIGN + ADR（`site/content/design/`） |
 | 会话过程与 Why | Session Log（`docs/sessions/`） |
 | 主题索引 | `AGENTS.md` |
 | 用户-facing 变更 | 站点文档同步更新（docs 与代码同 PR） |

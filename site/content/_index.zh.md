@@ -24,4 +24,4 @@ OPIC HA Infra 把一套生产级高可用基础设施 **定义为代码**（Ansi
 {{< card link="blog" title="博客">}}迁移公告、方法论与工程动态{{< /card >}}
 {{< /cards >}}
 
-> **工程约定**：本项目采用 [文档驱动开发（SDD）](/zh/blog/sdd/) —— 文档与代码同等地位，先写文档再写代码，交付物包含文档站本身。详见 [贡献指南](/zh/contribute/sdd-workflow/)。
+> **工程约定**：本项目采用 [文档驱动开发（SDD）](/blog/sdd/) —— 文档与代码同等地位，先写文档再写代码，交付物包含文档站本身。详见 [贡献指南](/contribute/sdd-workflow/)。

@@ -8,7 +8,7 @@ description: 借鉴 pgsty/oink SDD 方法论，ha-infra 采用「先文档后代
 > 文档不是代码写完以后的补充，而是写代码之前的输入、开发过程中的工作记忆，以及交付时的验收标准。
 
 ha-infra 自 2026-12-10 起切换为**文档驱动开发（SDD）**模式。方法论参考
-[pgsty/oink 的 SDD 实践](https://oink.pgsty.com/zh/blog/sdd/)，结合本项目（Ansible 基础设施代码）落地为以下约定。
+[pgsty/oink 的 SDD 实践](https://oink.pgsty.com/blog/sdd/)，结合本项目（Ansible 基础设施代码）落地为以下约定。
 
 ## 三条铁律
 
@@ -20,8 +20,8 @@ ha-infra 自 2026-12-10 起切换为**文档驱动开发（SDD）**模式。方�
 
 | 类别 | 位置 | 说明 |
 |---|---|---|
-| 参考与交付 | `site/content/zh/docs/` | 面向使用者：架构、安装、运维、排障 |
-| 设计决策 | `site/content/zh/design/`（ADR） | 记录 Why：取舍、边界、否决方案 |
+| 参考与交付 | `site/content/docs/` | 面向使用者：架构、安装、运维、排障 |
+| 设计决策 | `site/content/design/`（ADR） | 记录 Why：取舍、边界、否决方案 |
 | 工作记忆 | `AGENTS.md` + `docs/sessions/` | 两层制：编年体原始记录 + 定期整理的索引 |
 
 ## Agent 协作要点（供 AI 编码代理阅读）

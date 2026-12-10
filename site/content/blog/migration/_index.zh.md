@@ -24,4 +24,4 @@ description: ha-infra 从 opic-deploy 迁移至独立仓库，并采用 pgsty/oi
 
 ## 下一步
 
-按 [文档驱动开发](/zh/blog/sdd/) 的工程约定，把 13 个骨架角色逐个补全为实机验证过的实现——每一步都先有 spec 和设计文档，后有代码。优先级见 `docs/specs/README.md`。
+按 [文档驱动开发](/blog/sdd/) 的工程约定，把 13 个骨架角色逐个补全为实机验证过的实现——每一步都先有 spec 和设计文档，后有代码。优先级见 `docs/specs/README.md`。

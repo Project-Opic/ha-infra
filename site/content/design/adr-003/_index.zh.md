@@ -24,7 +24,7 @@ pgBackRest、PgBouncer、HAProxy……）。自研 Ansible 角色工期以周计
 
 - ✅ 站在 Pigsty 的生产验证之上，配置面收敛到 group_vars；
 - ✅ 升级路径跟随 Pigsty 社区；
-- ⚠ Pigsty 版本升级需回归验证（见 [升级指南](/zh/docs/upgrade/)）；
+- ⚠ Pigsty 版本升级需回归验证（见 [升级指南](/docs/upgrade/)）；
 - ⚠ 对 PG 参数的定制需走 Pigsty 变量层，禁止直接改模板（否则升级冲突）。
 
 ## 被否决的备选
