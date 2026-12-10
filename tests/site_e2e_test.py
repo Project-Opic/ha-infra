@@ -381,6 +381,31 @@ def main():
             c.fail('%d 个 JS 错误' % len(JS_ERRORS))
         finish(c, 'JS_ERRORS=%d' % len(JS_ERRORS))
 
+        # TC-15 顶级栏目索引与无尾斜杠跳转
+        c = new_case('TC-15', '顶级栏目索引与无尾斜杠跳转', '/docs/ /design/ /contribute/ /blog/ 与 /design 均 200')
+        set_c(c.id)
+        for path in ['/docs/', '/design/', '/contribute/', '/blog/']:
+            try:
+                resp = page.goto(BASE + path, wait_until='domcontentloaded')
+                page.wait_for_timeout(1000)
+                txt = page.evaluate('document.body.innerText') or ''
+                if resp.status != 200 or '页面不存在' in txt:
+                    c.fail('%s HTTP %s' % (path, resp.status))
+                    break
+                shot(page, c, '打开栏目索引 %s' % path, 'HTTP 200')
+            except Exception as e:
+                c.fail(str(e))
+                break
+        try:
+            resp = page.goto(BASE + '/design', wait_until='domcontentloaded')
+            page.wait_for_timeout(1000)
+            shot(page, c, '无尾斜杠 /design 自动跳转', '最终 URL: %s' % page.url)
+            if resp.status != 200 or not page.url.endswith('/design/'):
+                c.fail('/design 跳转异常: %s' % page.url)
+        except Exception as e:
+            c.fail(str(e))
+        finish(c)
+
         browser.close()
 
     passed = sum(1 for r in results if r['status'] == 'PASS')
