@@ -56,10 +56,12 @@ jobs:
         run: go mod download github.com/pgsty/oink
 
       - name: Build
+        # configure-pages 的 base_url 已包含项目路径（https://project-opic.github.io/ha-infra），
+        # 只能补尾部 '/'，不可再拼 '/ha-infra/'，否则产生 /ha-infra/ha-infra/ 双路径。
         run: |
           hugo --cleanDestinationDir --gc --minify --environment production \
             --printPathWarnings \
-            --baseURL "${{ steps.pages.outputs.base_url }}/ha-infra/"
+            --baseURL "${{ steps.pages.outputs.base_url }}/"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
