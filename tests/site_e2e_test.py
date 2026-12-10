@@ -38,12 +38,18 @@ def esc(s):
 
 def http_get(path):
     url = BASE + path
-    req = urllib.request.Request(url, headers={'User-Agent': 'ha-infra-site-e2e/1.0'})
-    try:
-        with urllib.request.urlopen(req, timeout=45) as r:
-            return r.status, r.read().decode(errors='replace')
-    except urllib.error.HTTPError as e:
-        return e.code, e.read().decode(errors='replace')
+    last = None
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'ha-infra-site-e2e/1.0'})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.status, r.read().decode(errors='replace')
+        except urllib.error.HTTPError as e:
+            return e.code, e.read().decode(errors='replace')
+        except Exception as e:
+            last = e
+            time.sleep(3)
+    raise last
 
 
 class Case:
@@ -270,28 +276,27 @@ def main():
         finish(c)
 
         # TC-10 外观切换
-        c = new_case('TC-10', '外观切换（预设/明暗）', '点击风格/明暗切换按钮后页面主题属性更新')
+        c = new_case('TC-10', '外观切换（预设/明暗）', '切换 Slate 预设与暗色模式后，<html> 属性更新')
         set_c(c.id)
         try:
             page.goto(BASE + '/docs/', wait_until='domcontentloaded')
             page.wait_for_timeout(1500)
-            before = page.evaluate('document.documentElement.outerHTML.slice(0,900)')
-            shot(page, c, '切换前（Paper 浅色）')
-            # 风格单选 input（可能视觉隐藏，通过 label 或 JS 触发）
-            page.evaluate('''() => {
-              const inp = document.querySelector('input[data-td-preset-value="slate"]');
-              if (inp) { inp.click(); inp.dispatchEvent(new Event('change', {bubbles: true})); }
-            }''')
+            shot(page, c, '初始状态（Paper 浅色）')
+            page.locator('[data-td-appearance-trigger]').first.click()
             page.wait_for_timeout(800)
-            shot(page, c, '切换风格为 Slate')
-            dark = page.locator('[data-td-theme-toggle]').first
-            if dark.count():
-                dark.click()
-                page.wait_for_timeout(800)
-                shot(page, c, '切换明暗模式')
-            after = page.evaluate('document.documentElement.outerHTML.slice(0,900)')
-            if before == after:
-                c.fail('外观切换未引起 DOM 变化')
+            page.locator('#td-appearance-drawer label.td-appearance__preset:has(input[value="slate"])').click()
+            page.wait_for_timeout(800)
+            page.locator('#td-appearance-drawer label.td-appearance__mode:has(input[data-bs-theme-value="dark"])').click()
+            page.wait_for_timeout(800)
+            page.locator('[data-td-appearance-close]').first.click()
+            page.wait_for_timeout(800)
+            shot(page, c, '切换为 Slate 暗色模式并关闭抽屉')
+            attrs = page.evaluate('''() => ({
+              preset: document.documentElement.getAttribute('data-td-preset'),
+              theme: document.documentElement.getAttribute('data-bs-theme')
+            })''')
+            if attrs.get('preset') != 'slate' or attrs.get('theme') != 'dark':
+                c.fail('外观属性未更新: %s' % attrs)
         except Exception as e:
             c.fail(str(e))
         finish(c)
