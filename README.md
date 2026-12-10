@@ -1,4 +1,6 @@
 # OPIC HA-step1 — Ansible 化安装（kubeasz 风格）
+> 📚 **文档站**：https://project-opic.github.io/ha-infra/ （源码 `site/`，推送 main 自动发布）
+> 🧭 **开发模式**：本项目采用 [文档驱动开发（SDD）](https://project-opic.github.io/ha-infra/zh/blog/sdd/)——先 SPEC/DESIGN 后代码，Agent 开工先读 [AGENTS.md](AGENTS.md) 与 `docs/specs/`。
 
 ## 用法
 
