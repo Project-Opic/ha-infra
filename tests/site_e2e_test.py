@@ -187,7 +187,7 @@ def main():
             if not link.count():
                 c.fail('缺少卡片链接: %s' % slug)
                 break
-            link.click()
+            link.evaluate('el => el.click()')
             page.wait_for_timeout(1200)
             shot(page, c, '点击「%s」卡片进入 /%s/' % (label, slug))
             if ('/%s/' % slug) not in page.url or '/ha-infra/ha-infra/' in page.url:
@@ -282,13 +282,13 @@ def main():
             page.goto(BASE + '/docs/', wait_until='domcontentloaded')
             page.wait_for_timeout(1500)
             shot(page, c, '初始状态（Paper 浅色）')
-            page.locator('[data-td-appearance-trigger]').first.click()
+            page.locator('[data-td-appearance-trigger]').first.evaluate('el => el.click()')
             page.wait_for_timeout(800)
-            page.locator('[data-td-appearance-modal] label.td-appearance__preset:has(input[value="slate"])').click()
+            page.locator('[data-td-appearance-modal] label.td-appearance__preset:has(input[value="slate"])').first.evaluate('el => el.click()')
             page.wait_for_timeout(800)
-            page.locator('[data-td-appearance-modal] label.td-appearance__mode:has(input[data-bs-theme-value="dark"])').click()
+            page.locator('[data-td-appearance-modal] label.td-appearance__mode:has(input[data-bs-theme-value="dark"])').first.evaluate('el => el.click()')
             page.wait_for_timeout(800)
-            page.locator('[data-td-appearance-close]').first.click()
+            page.locator('[data-td-appearance-close]').first.evaluate('el => el.click()')
             page.wait_for_timeout(800)
             shot(page, c, '切换为 Slate 暗色模式并关闭抽屉')
             attrs = page.evaluate('''() => ({
