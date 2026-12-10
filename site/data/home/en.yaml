@@ -21,7 +21,7 @@ cards:
       icon: fa-solid fa-book-open
       url: docs/
     - title: Design
-      desc: Architecture Decision Records (ADR): trade-offs and rejected alternatives.
+      desc: "Architecture Decision Records (ADR): trade-offs and rejected alternatives."
       icon: fa-solid fa-code-branch
       url: design/
     - title: Contribute
