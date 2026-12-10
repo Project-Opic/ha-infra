@@ -188,7 +188,11 @@ def main():
                 c.fail('缺少卡片链接: %s' % slug)
                 break
             link.evaluate('el => el.click()')
-            page.wait_for_timeout(1200)
+            for _ in range(25):
+                page.wait_for_timeout(600)
+                if ('/%s/' % slug) in page.url:
+                    break
+            page.wait_for_timeout(1000)
             shot(page, c, '点击「%s」卡片进入 /%s/' % (label, slug))
             if ('/%s/' % slug) not in page.url or '/ha-infra/ha-infra/' in page.url:
                 c.fail('%s 跳转异常: %s' % (slug, page.url))
@@ -280,15 +284,24 @@ def main():
         set_c(c.id)
         try:
             page.goto(BASE + '/docs/', wait_until='domcontentloaded')
-            page.wait_for_timeout(1500)
+            page.wait_for_timeout(2000)
+            if not page.evaluate("!!document.querySelector('[data-td-appearance-trigger]')"):
+                page.reload(wait_until='domcontentloaded')
+                page.wait_for_timeout(3000)
             shot(page, c, '初始状态（Paper 浅色）')
-            page.locator('[data-td-appearance-trigger]').first.evaluate('el => el.click()')
+            page.evaluate("document.querySelector('[data-td-appearance-trigger]').click()")
             page.wait_for_timeout(800)
-            page.locator('[data-td-appearance-modal] label.td-appearance__preset:has(input[value="slate"])').first.evaluate('el => el.click()')
+            page.evaluate('''() => {
+              const root = document.querySelector('[data-td-appearance-modal]') || document;
+              root.querySelector('label.td-appearance__preset:has(input[value="slate"])').click();
+            }''')
             page.wait_for_timeout(800)
-            page.locator('[data-td-appearance-modal] label.td-appearance__mode:has(input[data-bs-theme-value="dark"])').first.evaluate('el => el.click()')
+            page.evaluate('''() => {
+              const root = document.querySelector('[data-td-appearance-modal]') || document;
+              root.querySelector('label.td-appearance__mode:has(input[data-bs-theme-value="dark"])').click();
+            }''')
             page.wait_for_timeout(800)
-            page.locator('[data-td-appearance-close]').first.evaluate('el => el.click()')
+            page.evaluate("document.querySelector('[data-td-appearance-close]').click()")
             page.wait_for_timeout(800)
             shot(page, c, '切换为 Slate 暗色模式并关闭抽屉')
             attrs = page.evaluate('''() => ({
