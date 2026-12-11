@@ -25,7 +25,6 @@ jobs:
           python -m playwright install --with-deps chromium
 
       - name: Run 8-site browser regression
-        env:
         run: |
           python3 tests/run_docs_matrix.py /tmp/docs-site-reports
 
