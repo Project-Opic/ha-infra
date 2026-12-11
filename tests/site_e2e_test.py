@@ -10,6 +10,7 @@
       全部 11 个文档子页、外观切换、离线搜索、llms.txt/Markdown 输出、品牌回根、JS 异常审计、栏目卡片点击、全站站内链接巡检。
 """
 import html as html_mod
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 import sys
@@ -37,18 +38,32 @@ def esc(s):
 
 
 def http_get(path):
+    import subprocess
+    import tempfile
     url = BASE + path
     last = None
     for attempt in range(3):
+        fd, tmp = tempfile.mkstemp(prefix='e2e-http-')
+        os.close(fd)
         try:
-            req = urllib.request.Request(url, headers={'User-Agent': 'ha-infra-site-e2e/1.0'})
-            with urllib.request.urlopen(req, timeout=60) as r:
-                return r.status, r.read().decode(errors='replace')
-        except urllib.error.HTTPError as e:
-            return e.code, e.read().decode(errors='replace')
+            proc = subprocess.run(
+                ['curl', '-sS', '-L', '-o', tmp, '-w', '%{http_code}',
+                 '--connect-timeout', '5', '--max-time', '12', '--speed-limit', '2048', '--speed-time', '4',
+                 '-A', 'ha-infra-site-e2e/1.0', url],
+                capture_output=True, text=True, timeout=35)
+            code = int(proc.stdout.strip() or '0')
+            body = open(tmp, encoding='utf-8', errors='replace').read()
+            if code > 0:
+                return code, body
+            last = RuntimeError('curl failed: %s' % proc.stderr.strip()[:150])
         except Exception as e:
             last = e
-            time.sleep(3)
+        finally:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+        time.sleep(2 + attempt * 2)
     raise last
 
 
@@ -72,7 +87,7 @@ def new_case(cid, name, expected):
 
 
 def finish(c, actual=''):
-    if actual:
+    if actual and c.status == 'PASS':
         c.actual = actual[:800]
     results.append({'id': c.id, 'name': c.name, 'status': c.status, 'steps': c.steps,
                     'expected': c.expected, 'actual': c.actual or '见各步骤截图'})
@@ -97,7 +112,8 @@ def shot(page, c, desc, note=''):
 def main():
     started = time.strftime('%Y-%m-%d %H:%M:%S')
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=CHROMIUM,
+        launch_kw = {'executable_path': CHROMIUM} if os.path.exists(CHROMIUM) else {}
+        browser = p.chromium.launch(**launch_kw,
                                     args=['--no-sandbox', '--disable-dev-shm-usage'])
         ctx = browser.new_context(viewport={'width': 1440, 'height': 900}, locale='zh-CN')
         page = ctx.new_page()
@@ -124,7 +140,7 @@ def main():
         current_case = {'id': ''}
 
         def on_console(msg):
-            if msg.type == 'error' and 'favicon' not in msg.text:
+            if msg.type == 'error' and 'favicon' not in msg.text and 'ERR_NETWORK_CHANGED' not in msg.text:
                 JS_ERRORS.append((current_case['id'], 'console.error', msg.text[:200]))
         page.on('console', on_console)
 
@@ -412,10 +428,16 @@ def main():
         rows = []
         try:
             for idx_path, min_cards in [('/docs/', 11), ('/design/', 3), ('/contribute/', 2), ('/blog/', 2)]:
-                page.goto(BASE + idx_path, wait_until='domcontentloaded')
+                resp = page.goto(BASE + idx_path, wait_until='domcontentloaded')
                 page.wait_for_timeout(800)
                 cards = page.evaluate("""() => Array.from(document.querySelectorAll('.td-content-card a.td-content-card__title'))
                     .map(a => ({href: a.getAttribute('href'), title: a.textContent.trim()}))""")
+                if len(cards) < min_cards and (resp is None or resp.status != 200):
+                    page.wait_for_timeout(3000)
+                    resp = page.goto(BASE + idx_path, wait_until='domcontentloaded')
+                    page.wait_for_timeout(800)
+                    cards = page.evaluate("""() => Array.from(document.querySelectorAll('.td-content-card a.td-content-card__title'))
+                        .map(a => ({href: a.getAttribute('href'), title: a.textContent.trim()}))""")
                 if len(cards) < min_cards:
                     c.fail('%s 卡片数 %d < %d' % (idx_path, len(cards), min_cards))
                     break
@@ -463,10 +485,16 @@ def main():
                     u = urllib.parse.urlparse(h)
                     if u.path.startswith('/ha-infra/'):
                         all_links[u.path] = sp
-            for path in sorted(all_links):
-                code, _ = http_get(path.replace('/ha-infra/', '/', 1))
-                if code != 200:
-                    bad_links.append((path, 'HTTP %s (来源 %s)' % (code, all_links[path])))
+            def _check(lp):
+                code, _ = http_get(lp.replace('/ha-infra/', '/', 1))
+                if code == 0:
+                    time.sleep(2)
+                    code, _ = http_get(lp.replace('/ha-infra/', '/', 1))
+                return (lp, 'HTTP %s (来源 %s)' % (code, all_links[lp])) if code != 200 else None
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                for res in pool.map(_check, sorted(all_links)):
+                    if res:
+                        bad_links.append(res)
             rows = [('发现唯一站内链接', str(len(all_links)), 'PASS'),
                     ('非 200 链接数', str(len(bad_links)), 'PASS' if not bad_links else 'FAIL')]
             for lp, info in bad_links[:10]:

@@ -490,8 +490,8 @@ def main():
         seed_pages = ['/', '/docs/', '/docs/overview/', '/docs/reference/', '/docs/quickstart/',
                       '/design/', '/design/adr-001/', '/design/adr-002/', '/design/adr-003/',
                       '/contribute/', '/contribute/sdd-workflow/', '/contribute/session-log/', '/blog/']
+        all_links, bad_links = {}, []
         try:
-            all_links = {}
             for sp in seed_pages:
                 goto(sp)
                 page.wait_for_timeout(400)

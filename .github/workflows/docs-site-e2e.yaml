@@ -26,7 +26,6 @@ jobs:
 
       - name: Run 8-site browser regression
         env:
-          CHROMIUM_PATH: /nonexistent-use-default-chromium
         run: |
           python3 tests/run_docs_matrix.py /tmp/docs-site-reports
 
