@@ -30,3 +30,10 @@
 
 - 原因：`content/blog/{sdd,migration}/_index.zh.md` 为子 section，Hugo `.Pages` 不展开子 section，且 `blog/_index.zh.md` 缺少 `{{< cards >}}`，导致 `/blog/` 空白。
 - 修复：在 `site/content/blog/_index.zh.md` 显式列出两篇文章卡片（带尾斜杠根路径）。
+
+## 最终验收（GitHub Actions 矩阵回归）
+
+- 由于 157 出口至 GitHub Pages 跨境丢包严重，最终在 GitHub Actions `ubuntu-latest`（Playwright 1.65.3 + Chromium）执行 8 站矩阵回归。
+- 结果：**17/17 通过（100%）**，含“栏目卡片逐一点击”与“全站站内链接巡检”。
+- 矩阵运行记录：https://github.com/Project-Opic/ha-infra/actions/runs/48794186034
+- 本站 Pages 部署：https://github.com/Project-Opic/ha-infra/actions/runs/48772755922

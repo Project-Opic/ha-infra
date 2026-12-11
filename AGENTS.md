@@ -22,6 +22,7 @@ Patroni/PG18 + Redis Sentinel + Kafka KRaft + MinIO + Traefik + 应用面五件 
   vibe、traefik、monitoring、security、verify
 - 🔗 委托 Pigsty：etcd、pg-ha（ADR-003）
 - 📚 文档站已上线（oink 主题，GitHub Pages），SDD 流程生效（见 `docs/specs/README.md`）
+- ✅ 浏览器回归 17/17 通过（含卡片点击与全站链接巡检）：`docs/test-reports/2026-12-11-site/report.md`
 
 ## 关键取舍速查
 
