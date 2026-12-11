@@ -18,10 +18,10 @@ OPIC HA Infra 把一套生产级高可用基础设施 **定义为代码**（Ansi
 | 应用面 | Casdoor / ZITADEL / Gitea / Temporal / NATS | 双实例 + 外部 PG |
 
 {{< cards >}}
-{{< card link="docs" title="文档">}}架构、快速开始、参考手册、运维与排障{{< /card >}}
-{{< card link="design" title="设计">}}架构决策记录（ADR）与设计取舍{{< /card >}}
-{{< card link="contribute" title="贡献">}}文档驱动开发（SDD）工作流与工作记忆规范{{< /card >}}
-{{< card link="blog" title="博客">}}迁移公告、方法论与工程动态{{< /card >}}
+{{< card link="/docs/" title="文档">}}架构、快速开始、参考手册、运维与排障{{< /card >}}
+{{< card link="/design/" title="设计">}}架构决策记录（ADR）与设计取舍{{< /card >}}
+{{< card link="/contribute/" title="贡献">}}文档驱动开发（SDD）工作流与工作记忆规范{{< /card >}}
+{{< card link="/blog/" title="博客">}}迁移公告、方法论与工程动态{{< /card >}}
 {{< /cards >}}
 
 > **工程约定**：本项目采用 [文档驱动开发（SDD）](/blog/sdd/) —— 文档与代码同等地位，先写文档再写代码，交付物包含文档站本身。详见 [贡献指南](/contribute/sdd-workflow/)。
