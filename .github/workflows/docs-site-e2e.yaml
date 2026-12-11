@@ -1,0 +1,39 @@
+name: Docs Site Browser E2E (All OPIC Sites)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out ha-infra
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright + Chromium
+        run: |
+          pip install playwright==1.65.3
+          python -m playwright install --with-deps chromium
+
+      - name: Run 8-site browser regression
+        env:
+          CHROMIUM_PATH: /nonexistent-use-default-chromium
+        run: |
+          python3 tests/run_docs_matrix.py /tmp/docs-site-reports
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-site-reports
+          path: /tmp/docs-site-reports
+          retention-days: 7
