@@ -7,7 +7,7 @@
   默认 https://project-opic.github.io/ha-infra/ /tmp/ha-infra-site-report
 
 覆盖：根入口、默认语言跳转、双路径负向断言、首页导航卡片、参考手册、ADR、贡献/博客、
-      全部 11 个文档子页、外观切换、离线搜索、llms.txt/Markdown 输出、品牌回根、JS 异常审计。
+      全部 11 个文档子页、外观切换、离线搜索、llms.txt/Markdown 输出、品牌回根、JS 异常审计、栏目卡片点击、全站站内链接巡检。
 """
 import html as html_mod
 import json
@@ -405,6 +405,78 @@ def main():
         except Exception as e:
             c.fail(str(e))
         finish(c)
+
+        # TC-16 栏目卡片逐一点击（覆盖 OINK v1.7.0 相对卡片链接 404 盲区）
+        c = new_case('TC-16', '栏目卡片逐一点击', '/docs/ /design/ /contribute/ /blog/ 全部卡片带尾斜杠且点击后到达正确页面')
+        set_c(c.id)
+        rows = []
+        try:
+            for idx_path, min_cards in [('/docs/', 11), ('/design/', 3), ('/contribute/', 2), ('/blog/', 2)]:
+                page.goto(BASE + idx_path, wait_until='domcontentloaded')
+                page.wait_for_timeout(800)
+                cards = page.evaluate("""() => Array.from(document.querySelectorAll('.td-content-card a.td-content-card__title'))
+                    .map(a => ({href: a.getAttribute('href'), title: a.textContent.trim()}))""")
+                if len(cards) < min_cards:
+                    c.fail('%s 卡片数 %d < %d' % (idx_path, len(cards), min_cards))
+                    break
+                for i, card in enumerate(cards):
+                    href, title = card['href'], card['title']
+                    code, _ = http_get(urllib.parse.urlparse(href).path.replace('/ha-infra/', '/', 1))
+                    page.goto(BASE + idx_path, wait_until='domcontentloaded')
+                    page.wait_for_timeout(500)
+                    page.locator('.td-content-card a.td-content-card__title').nth(i).click()
+                    page.wait_for_load_state('domcontentloaded')
+                    page.wait_for_timeout(800)
+                    exp_path = urllib.parse.urlparse(href).path.rstrip('/')
+                    act_path = urllib.parse.urlparse(page.url).path.rstrip('/')
+                    ptitle = page.title()
+                    ok = (href.startswith('/ha-infra/') and href.endswith('/')
+                          and exp_path == act_path and code == 200 and '404' not in ptitle)
+                    if not ok:
+                        c.fail('%s 卡片「%s」href=%s HTTP=%s 点击后=%s 标题=%s' % (idx_path, title, href, code, page.url, ptitle))
+                        break
+                    if i == 0:
+                        shot(page, c, '点击 %s 首张卡片「%s」' % (idx_path, title), '到达 %s' % page.url)
+                rows.append((idx_path, '%d 张卡片全部 200 且跳转正确' % len(cards), 'PASS' if c.status == 'PASS' else 'FAIL'))
+                if c.status == 'FAIL':
+                    break
+        except Exception as e:
+            c.fail(str(e))
+        if rows:
+            api_evidence_html(c, '栏目卡片点击汇总', rows)
+        finish(c)
+
+        # TC-17 全站关键页所有站内链接 HTTP 巡检
+        c = new_case('TC-17', '全站站内链接巡检', '首页及主要栏目页所有 /ha-infra/ 站内链接均返回 200')
+        set_c(c.id)
+        seed_pages = ['/', '/docs/', '/docs/overview/', '/docs/reference/', '/docs/quickstart/',
+                      '/design/', '/design/adr-001/', '/design/adr-002/', '/design/adr-003/',
+                      '/contribute/', '/contribute/sdd-workflow/', '/contribute/session-log/', '/blog/']
+        all_links, bad_links = {}, []
+        try:
+            for sp in seed_pages:
+                page.goto(BASE + sp, wait_until='domcontentloaded')
+                page.wait_for_timeout(600)
+                hrefs = page.evaluate("""() => Array.from(document.querySelectorAll('a[href]'))
+                    .map(a => a.getAttribute('href')).filter(h => h && h.startsWith('/'))""")
+                for h in hrefs:
+                    u = urllib.parse.urlparse(h)
+                    if u.path.startswith('/ha-infra/'):
+                        all_links[u.path] = sp
+            for path in sorted(all_links):
+                code, _ = http_get(path.replace('/ha-infra/', '/', 1))
+                if code != 200:
+                    bad_links.append((path, 'HTTP %s (来源 %s)' % (code, all_links[path])))
+            rows = [('发现唯一站内链接', str(len(all_links)), 'PASS'),
+                    ('非 200 链接数', str(len(bad_links)), 'PASS' if not bad_links else 'FAIL')]
+            for lp, info in bad_links[:10]:
+                rows.append((lp, info, 'FAIL'))
+            api_evidence_html(c, '全站站内链接巡检', rows)
+            if bad_links:
+                c.fail('%d 个非 200 链接: %s' % (len(bad_links), bad_links[:3]))
+        except Exception as e:
+            c.fail(str(e))
+        finish(c, 'unique_links=%d bad=%d' % (len(all_links), len(bad_links)))
 
         browser.close()
 
