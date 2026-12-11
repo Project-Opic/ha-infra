@@ -501,7 +501,7 @@ def main():
                     u = urllib.parse.urlparse(h)
                     if u.path.startswith('/' + SLUG + '/') or u.path == '/' + SLUG:
                         all_links[u.path] = sp
-            paths = [lp.replace('/' + SLUG + '/', '/', 1) for lp in sorted(all_links)]
+            paths = sorted(all_links)
             fetched = page.evaluate("""async (paths) => {
               const out = [];
               for (let i = 0; i < paths.length; i += 4) {
@@ -515,7 +515,7 @@ def main():
               }
               return out;
             }""", paths)
-            bad_links = [(x['u'], 'HTTP %s (来源 %s)' % (x['status'], all_links['/' + SLUG + x['u'] if x['u'] != '/' else '/' + SLUG]))
+            bad_links = [(x['u'], 'HTTP %s (来源 %s)' % (x['status'], all_links.get(x['u'], '')))
                          for x in fetched if x['status'] != 200]
             rows = [('发现唯一站内链接', str(len(all_links)), 'PASS'),
                     ('非 200 链接数', str(len(bad_links)), 'PASS' if not bad_links else 'FAIL')]
