@@ -25,3 +25,8 @@
 ## 证据
 
 - 浏览器回归报告：`docs/test-reports/2026-12-11-site/report.md`
+
+## 补充修复（博客索引空白）
+
+- 原因：`content/blog/{sdd,migration}/_index.zh.md` 为子 section，Hugo `.Pages` 不展开子 section，且 `blog/_index.zh.md` 缺少 `{{< cards >}}`，导致 `/blog/` 空白。
+- 修复：在 `site/content/blog/_index.zh.md` 显式列出两篇文章卡片（带尾斜杠根路径）。
